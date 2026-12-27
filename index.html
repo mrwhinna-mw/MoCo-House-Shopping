@@ -28,15 +28,17 @@
     <label>Elementary<select id="stars"><option value="0">Any rating</option><option value="3">3★+</option><option value="4">4★+</option><option value="5">5★</option></select></label>
     <label>Sort<select id="sort"><option value="price">Price</option><option value="days">Newest</option><option value="stars">School stars</option></select></label>
     <label class="check"><input type="checkbox" id="pref" checked> Preferred areas only</label>
+    <label class="check"><input type="checkbox" id="changes"> Show 2027-28 changes</label>
   </form>
 </header>
 <main>
   <div id="map" aria-label="Map of school zones and homes for sale"></div>
   <aside>
     <p class="key"><span class="dot under"></span>$900K or less <span class="dot over"></span>$900K–$1.3M <span class="sw"></span>Preferred area</p>
+    <p class="key" id="key27" hidden><span class="sw all"></span>Changes in 2027-28 <span class="sw part"></span>Depends on address <span class="sw unmapped"></span>Not mapped yet, check MCPS</p>
     <p id="count" aria-live="polite"></p>
     <ul id="list"></ul>
-    <p class="fine">School zones are MCPS 2024-25; some assignments change in 2027-28. Stars are Maryland School Report Card ratings. Listings come from RentCast and may be incomplete or out of date. Confirm every address with MCPS and the listing agent.</p>
+    <p class="fine">School zones are MCPS 2024-25. The 2027-28 view reflects boundaries adopted in March 2026, shaded by whole elementary zone. Stars are Maryland School Report Card ratings. Listings come from RentCast and may be incomplete or out of date. Confirm every address with MCPS and the listing agent.</p>
   </aside>
 </main>
 <script src="vendor/leaflet.js"></script>

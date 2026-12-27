@@ -11,14 +11,18 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 map.createPane('homes').style.zIndex = 450;
 const svg = L.svg({pane: 'homes'});
 const pins = L.layerGroup().addTo(map);
-let homes = [], esLayer;
+let homes = [], esLayer, changes = {}, changeLayer;
+const next = h => changes[h.ES] ? `<div class="next">2027-28: ${esc(changes[h.ES].t)}</div>` : '';
+const LOOK = {all: {color: '#c2410c', weight: 1.5, fillColor: '#e8590c', fillOpacity: .55},
+  part: {color: '#c2410c', weight: 1.5, dashArray: '5 4', fillColor: '#e8590c', fillOpacity: .25},
+  unmapped: {color: '#6b7280', weight: 1, dashArray: '3 4', fillColor: '#6b7280', fillOpacity: .22}};
 
 const path = h => ['ES', 'MS', 'HS'].map(l => h[l] ? `${esc(h[l])} <b>${rating(h[l + '_stars'])}</b>` : '').filter(Boolean).join(' → ');
 const zillow = h => 'https://www.zillow.com/homes/' + encodeURIComponent(h.address.replace(/ /g, '-')) + '_rb/';
 const facts = h => [h.beds != null && `${h.beds} bd`, h.baths != null && `${h.baths} ba`,
   h.sqft && `${h.sqft.toLocaleString()} sq ft`, h.type, h.year && `built ${h.year}`,
   h.days != null && `${h.days} days listed`].filter(Boolean).map(esc).join(' · ');
-const card = h => `<div>${esc(h.address)}</div><div class="meta">${facts(h)}</div><div class="path">${path(h)}</div>
+const card = h => `<div>${esc(h.address)}</div><div class="meta">${facts(h)}</div><div class="path">${path(h)}</div>${next(h)}
   <a href="${zillow(h)}" target="_blank" rel="noopener">Look up on Zillow</a>`;
 
 function render() {
@@ -29,6 +33,10 @@ function render() {
   const shown = homes.filter(h => typeOk(h) && h.price <= max && (h.beds ?? 0) >= beds && (h.ES_stars ?? 0) >= stars && (!pref || h.preferred));
   shown.sort((a, b) => sort === 'days' ? (a.days ?? 1e9) - (b.days ?? 1e9)
     : sort === 'stars' ? (b.ES_stars ?? 0) - (a.ES_stars ?? 0) || a.price - b.price : a.price - b.price);
+  if (changeLayer) {
+    if ($('changes').checked) changeLayer.addTo(map).bringToFront(); else changeLayer.remove();
+  }
+  $('key27').hidden = !$('changes').checked;
   pins.clearLayers();
   $('list').innerHTML = '';
   $('count').textContent = `${shown.length} home${shown.length === 1 ? '' : 's'}`;
@@ -53,7 +61,13 @@ function render() {
 }
 
 async function start() {
-  const [zones, points, data] = await Promise.all([get('zones.json'), get('points.json'), get('listings.json')]);
+  const [zones, points, data, next27] = await Promise.all([get('zones.json'), get('points.json'), get('listings.json'), get('changes2027.json')]);
+  changes = next27;
+  changeLayer = L.geoJSON(zones.ES, {
+    filter: f => f.properties.name in changes,
+    style: f => LOOK[changes[f.properties.name].s],
+    onEachFeature: (f, l) => l.bindTooltip(`<b>${esc(f.properties.name)}</b><br>2027-28: ${esc(changes[f.properties.name].t)}`, {sticky: true, className: 'tip27'})
+  });
   const outline = (lv, color, weight) => L.geoJSON(zones[lv], {
     style: f => ({color, weight, fillColor: '#fbc02d', fillOpacity: lv === 'ES' && f.properties.preferred ? .3 : 0, fill: lv === 'ES'}),
     onEachFeature: (f, l) => lv === 'ES' && l.bindTooltip(`${esc(f.properties.name)} · ${rating(f.properties.stars)}`, {sticky: true})
