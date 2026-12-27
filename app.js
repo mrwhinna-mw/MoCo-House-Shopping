@@ -23,8 +23,10 @@ const card = h => `<div>${esc(h.address)}</div><div class="meta">${facts(h)}</di
 
 function render() {
   const max = +$('price').value, beds = +$('beds').value, stars = +$('stars').value;
-  const pref = $('pref').checked, sort = $('sort').value;
-  const shown = homes.filter(h => h.price <= max && (h.beds ?? 0) >= beds && (h.ES_stars ?? 0) >= stars && (!pref || h.preferred));
+  const pref = $('pref').checked, sort = $('sort').value, type = $('type').value;
+  const main = ['Single Family', 'Townhouse', 'Condo'];
+  const typeOk = h => !type || (type === 'other' ? !main.includes(h.type) : h.type === type);
+  const shown = homes.filter(h => typeOk(h) && h.price <= max && (h.beds ?? 0) >= beds && (h.ES_stars ?? 0) >= stars && (!pref || h.preferred));
   shown.sort((a, b) => sort === 'days' ? (a.days ?? 1e9) - (b.days ?? 1e9)
     : sort === 'stars' ? (b.ES_stars ?? 0) - (a.ES_stars ?? 0) || a.price - b.price : a.price - b.price);
   pins.clearLayers();
