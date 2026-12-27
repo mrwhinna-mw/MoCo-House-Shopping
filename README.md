@@ -1,5 +1,7 @@
 # MoCo School Zone Home Finder
 
+**[Open the website](https://mrwhinna-mw.github.io/MoCo-House-Shopping/)**
+
 A static map of Montgomery County school zones with homes for sale (up to $1.3M) from RentCast.
 
 ## Setup
